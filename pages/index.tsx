@@ -14,7 +14,7 @@ export default function Home() {
       currentPage="Home"
       meta={{
         title: "Home",
-        desc: "I'm a passionate web developer and designer coding beautiful websites and apps.",
+        desc: "Harrison Warburton designs and builds WordPress sites and custom web apps for businesses in Manchester and the North West.",
       }}
     >
       <Hero />

@@ -1,6 +1,5 @@
 import React from "react";
 import Link from "next/link";
-import { Link as ScrollLink } from "react-scroll";
 import { site } from "@/data/content/home";
 import DontPress from "./DontPress";
 
@@ -67,28 +66,25 @@ function Hero() {
         />
         <DontPress />
       </h1>
+      <p className="relative z-10 -mt-4 mb-10 max-w-xl text-lg md:text-xl leading-relaxed text-white/80">
+        {site.pitch}
+      </p>
       <div className="flex flex-col sm:flex-row items-center gap-3">
-        <ScrollLink
-          activeClass="active"
-          to="learnmore"
-          spy={true}
-          offset={-30}
-          smooth={true}
-          duration={500}
-        >
-          <div className="cursor-pointer font-bold whitespace-nowrap px-10 py-4 text-fun-white border-2 text-xl rounded-full border-fun-white bg-bg hover:bg-fun-pink hover:text-white hover:border-fun-pink transition-colors">
-            Tell me more
-          </div>
-        </ScrollLink>
         <Link
           href="/hire"
-          className="cursor-pointer font-bold whitespace-nowrap px-10 py-4 text-fun-pink border-2 text-xl rounded-full border-fun-pink bg-bg hover:bg-fun-pink hover:text-white transition-colors">
-          
-            Start a project
-          
+          className="cursor-pointer font-bold whitespace-nowrap px-10 py-4 text-white border-2 text-xl rounded-full border-fun-pink bg-fun-pink hover:opacity-90 transition-opacity"
+        >
+          Start a project
+        </Link>
+        <Link
+          href="/projects"
+          className="cursor-pointer font-bold whitespace-nowrap px-10 py-4 text-fun-white border-2 text-xl rounded-full border-fun-white bg-bg hover:bg-fun-pink hover:text-white hover:border-fun-pink transition-colors"
+        >
+          See my work
         </Link>
       </div>
-      <p className="mt-4 text-xs text-fun-gray">
+      {/* Keyboard shortcut: only useful with a keyboard. */}
+      <p className="mt-4 hidden md:block text-xs text-fun-gray">
         Tip: press <kbd className="rounded border border-fun-gray px-1.5 py-0.5 font-monospace">⌘K</kbd> to jump anywhere
       </p>
     </div>
