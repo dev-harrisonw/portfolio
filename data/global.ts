@@ -22,23 +22,17 @@ type Footer = {
   }
 };
 
+/**
+ * Turn on once the first post is published in the admin CMS. Until then the blog stays out of the menus,
+ * so visitors don't land on an empty page.
+ */
+export const blogEnabled = false;
+
 export const routes: Route[] = [
-  {
-    title: "Home",
-    path: "/",
-  },
-  {
-    title: "Projects",
-    path: "/projects",
-  },
-  {
-    title: "Blog",
-    path: "/blog",
-  },
-  {
-    title: "Hire",
-    path: "/hire",
-  },
+  { title: "Home", path: "/" },
+  { title: "Projects", path: "/projects" },
+  ...(blogEnabled ? [{ title: "Blog", path: "/blog" }] : []),
+  { title: "Hire", path: "/hire" },
 ];
 
 
@@ -52,21 +46,17 @@ export const footer: Footer = {
           link: "/",
           leavesWebsite: false,
         },
-        // {
-        //   name: "Blog",
-        //   link: "/blog",
-        //   leavesWebsite: false,
-        // },
         {
           name: "Projects",
           link: "/projects",
           leavesWebsite: false,
         },
         {
-          name: "Blog",
-          link: "/blog",
+          name: "Designs",
+          link: "/designs",
           leavesWebsite: false,
         },
+        ...(blogEnabled ? [{ name: "Blog", link: "/blog", leavesWebsite: false }] : []),
         {
           name: "Hire",
           link: "/hire",

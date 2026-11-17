@@ -1,11 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/router";
+import { blogEnabled } from "@/data/global";
 
 type Command = {
   id: string;
   label: string;
   hint?: string;
   href: string;
+  /** Only shown to signed-in admins. */
+  staff?: boolean;
 };
 
 const commands: Command[] = [
@@ -14,15 +17,15 @@ const commands: Command[] = [
   { id: "hire", label: "Hire / Start a project", href: "/hire", hint: "Enquiry" },
   { id: "experience", label: "Experience", href: "/#experience", hint: "Work history" },
   { id: "skills", label: "Skills", href: "/#skills", hint: "Toolbelt" },
-  { id: "blog", label: "Blog", href: "/blog", hint: "Writing" },
-  { id: "admin", label: "Admin", href: "/admin", hint: "CMS" },
-  { id: "work", label: "Work board", href: "/admin/work", hint: "Tasks and overdue builds" },
-  { id: "finance", label: "Finance", href: "/admin/finance", hint: "Cash and invoices" },
-  { id: "reports", label: "Reports", href: "/admin/reports", hint: "Profitability this year" },
-  { id: "expenses", label: "Expenses", href: "/admin/expenses", hint: "Costs and P&L" },
-  { id: "leads", label: "Leads", href: "/admin/leads", hint: "Hire enquiries" },
+  { id: "designs", label: "Designs", href: "/designs", hint: "UI and visual work" },
+  ...(blogEnabled ? [{ id: "blog", label: "Blog", href: "/blog", hint: "Writing" }] : []),
   { id: "signin", label: "Sign in", href: "/sign-in", hint: "Client portal" },
-  { id: "shop", label: "Shop", href: "/shop", hint: "Coming soon" },
+  { id: "admin", label: "Admin", href: "/admin", hint: "CMS", staff: true },
+  { id: "work", label: "Work board", href: "/admin/work", hint: "Tasks and overdue builds", staff: true },
+  { id: "finance", label: "Finance", href: "/admin/finance", hint: "Cash and invoices", staff: true },
+  { id: "reports", label: "Reports", href: "/admin/reports", hint: "Profitability this year", staff: true },
+  { id: "expenses", label: "Expenses", href: "/admin/expenses", hint: "Costs and P&L", staff: true },
+  { id: "leads", label: "Leads", href: "/admin/leads", hint: "Hire enquiries", staff: true },
 ];
 
 function CommandPalette() {
@@ -30,16 +33,31 @@ function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  // Admin shortcuts are for Harrison, not visitors. Ask once, the first time the palette opens.
+  useEffect(() => {
+    if (!open || isAdmin) return;
+    let cancelled = false;
+    fetch("/api/account")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => !cancelled && setIsAdmin(Boolean(data?.isAdmin)))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [open, isAdmin]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return commands;
-    return commands.filter(
+    const visible = commands.filter((cmd) => !cmd.staff || isAdmin);
+    if (!q) return visible;
+    return visible.filter(
       (cmd) =>
         cmd.label.toLowerCase().includes(q) ||
         (cmd.hint && cmd.hint.toLowerCase().includes(q))
     );
-  }, [query]);
+  }, [query, isAdmin]);
 
   const close = useCallback(() => {
     setOpen(false);
