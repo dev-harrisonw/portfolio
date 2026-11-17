@@ -21,6 +21,9 @@ export function ShotFrame({
   const [ready, setReady] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
+  // Held in a ref so an inline onError prop doesn't re-run the load effect on every render.
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
 
   const markReady = useCallback(() => {
     setReady(true);
@@ -40,7 +43,14 @@ export function ShotFrame({
   useEffect(() => {
     setReady(false);
     const img = imgRef.current;
-    if (img?.complete && img.naturalWidth > 0) markReady();
+    if (img?.complete) {
+      // Loaded (or failed) before React hydrated, so onLoad/onError never fired.
+      if (img.naturalWidth > 0) markReady();
+      else onErrorRef.current?.();
+    }
+    // Never leave a spinner over a frame forever, e.g. if a load event is missed.
+    const fallback = window.setTimeout(markReady, 8000);
+    return () => window.clearTimeout(fallback);
   }, [src, markReady]);
 
   useEffect(() => {
@@ -64,7 +74,7 @@ export function ShotFrame({
         ref={imgRef}
         src={src}
         alt={alt}
-        className={`block h-auto w-full ${ready ? "opacity-100" : "opacity-0"}`}
+        className={`block h-auto w-full transition-opacity duration-300 ${ready ? "opacity-100" : "opacity-0"}`}
         onLoad={markReady}
         onError={() => {
           markReady();
@@ -84,16 +94,17 @@ function ProjectImage({ project, className = "" }: ProjectImageProps) {
   const live = shouldUseLiveScreenshot(project) && Boolean(project.link);
   const seedSrc = live ? `/static/projects/live/${project.slug}.jpg?v=pan4` : project.img;
   const [src, setSrc] = useState(seedSrc);
+  // Fall back from the live capture to the static image once, if the capture is missing.
+  const handleError = useCallback(() => {
+    setSrc((current) => (current !== project.img ? project.img : current));
+  }, [project.img]);
 
   return (
     <ShotFrame
       src={src}
-      alt={project.title}
+      alt={`${project.title} website screenshot`}
       className={className}
-      onError={() => {
-        if (src !== seedSrc && src !== project.img) setSrc(seedSrc);
-        else if (src !== project.img) setSrc(project.img);
-      }}
+      onError={handleError}
     />
   );
 }

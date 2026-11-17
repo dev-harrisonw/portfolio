@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Project, ProjectShot } from "types";
 import { kebabCase } from "@/utils/utils";
+import { primaryLink } from "@/utils/projectLinks";
 import ProjectImage, { ShotFrame } from "./ProjectImage";
 import RepoCodeBrowser from "./RepoCodeBrowser";
 
@@ -38,6 +39,7 @@ function ShotGrid({
 
 function ProjectSingle({ project }: { project: Project }) {
   const isDeprecated = project.status === "deprecated";
+  const site = primaryLink(project);
   const dashboards = project.dashboards || [];
   const gallery = project.gallery || [];
   const highlights = project.highlights || [];
@@ -62,8 +64,8 @@ function ProjectSingle({ project }: { project: Project }) {
             <div className="flex flex-wrap items-center gap-3 mb-2">
               <h1 className="text-3xl md:text-4xl font-bold">{project.title}</h1>
               {isDeprecated && (
-                <span className="text-xs uppercase tracking-wide rounded-lg border border-fun-gray bg-fun-gray-dark py-1 px-2 text-fun-gray">
-                  Deprecated
+                <span className="text-xs rounded-lg border border-fun-gray bg-fun-gray-dark py-1 px-2 text-fun-gray">
+                  No longer maintained by me
                 </span>
               )}
               {project.year && (
@@ -73,14 +75,14 @@ function ProjectSingle({ project }: { project: Project }) {
             <p className="text-fun-gray text-sm">{project.desc}</p>
           </div>
           <div className="flex items-center gap-3">
-            {project.link && (
+            {site && (
               <a
-                href={project.link}
+                href={site.href}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 border border-fun-pink text-fun-pink hover:bg-fun-pink hover:text-white transition-colors rounded-full px-4 py-2 text-sm"
               >
-                {isDeprecated ? "Current site" : "Live site"}
+                {site.label}
                 <Image
                   src="/static/icons/external-link.svg"
                   width={14}
