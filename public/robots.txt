@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /portal
+Disallow: /api/
+Disallow: /auth/
+Disallow: /sign-in
+Disallow: /sign-up
+
+Sitemap: https://www.harrisonwarburton.com/sitemap.xml

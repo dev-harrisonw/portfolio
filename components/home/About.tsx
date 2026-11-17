@@ -1,18 +1,16 @@
 import React from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { site } from "@/data/content/home";
 import SectionTitle from "../global/SectionTitle";
 import { fadeUp } from "@/utils/motion";
 
 function About() {
-  const reduce = useReducedMotion();
-
   return (
     <motion.section
       className="relative z-10 w-full text-left"
-      initial={reduce ? false : "hidden"}
+      initial="hidden"
       whileInView="show"
-      viewport={{ once: true, amount: 0.4 }}
+      viewport={{ once: true, amount: 0 }}
       variants={fadeUp}
     >
       <SectionTitle title="A bit about me." />

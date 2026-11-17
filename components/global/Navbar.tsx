@@ -7,12 +7,13 @@ function Navbar({ currentPage }) {
   return (
     <nav className="flex items-center justify-between">
       <li className="list-none font-bold text-lg cursor-pointer">
-        <Link href="/">
-          <span className="font-black text-xl flex items-center">
+        <Link href="/" aria-label="Harrison Warburton, home">
+          <span className="font-black text-xl flex items-center" aria-hidden="true">
             <img
               className="site-logo mr-2 transform hover:rotate-360 hover:scale-75 transition-transform duration-500"
               src="/static/logos/logo_no_text.svg"
               width="60"
+              alt=""
             />
             {"HarrisonW".split("").map((letter, index) => {
               return (

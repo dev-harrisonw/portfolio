@@ -13,6 +13,9 @@ export const site = {
   availableForWork: true,
   about:
     "I build WordPress sites, custom web apps, and product-minded interfaces from the North West of the UK—currently shipping work at Don't Panic Events.",
+  /** One line under the hero headline: what I build and who for. */
+  pitch:
+    "I design and build WordPress sites and custom web apps for businesses across Manchester and the North West.",
   location: "Rawtenstall / Manchester, UK",
   focus: "Web development, WordPress, and product UI",
   githubUsername: "dev-harrisonw",
@@ -61,6 +64,19 @@ export const skills: Skill[] = [
   {
     title: "Git",
     icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg",
+  },
+  {
+    title: "PHP",
+    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/php/php-original.svg",
+  },
+  {
+    title: "WordPress",
+    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/wordpress/wordpress-plain.svg",
+    style: { filter: "invert(1)" },
+  },
+  {
+    title: "Laravel",
+    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/laravel/laravel-original.svg",
   },
   {
     title: "Firebase",

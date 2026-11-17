@@ -9,6 +9,7 @@ export default function ShopPage() {
       meta={{
         title: "Shop",
         desc: "Digital products and courses — coming soon.",
+        noindex: true,
       }}
     >
       <div className="max-w-xl mx-auto px-5 py-20 text-center">

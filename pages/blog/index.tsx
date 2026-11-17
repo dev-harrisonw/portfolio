@@ -46,12 +46,13 @@ export default function BlogIndex({ posts }: { posts: PostCard[] }) {
       meta={{
         title: "Blog",
         desc: "Notes on building for the web.",
+        noindex: posts.length === 0,
       }}
     >
       <div className="max-w-2xl mx-auto px-5 py-16">
         <h1 className="text-4xl font-bold mb-4">Blog</h1>
         <p className="text-fun-gray mb-10">
-          Writing from the admin CMS. New posts appear here when published.
+          Notes on building for the web: what I learn shipping sites and apps for clients.
         </p>
         {posts.length === 0 ? (
           <div className="rounded-xl border border-fun-gray p-6 text-fun-gray">

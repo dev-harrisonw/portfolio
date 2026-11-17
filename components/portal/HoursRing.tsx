@@ -1,10 +1,8 @@
-import { useReducedMotion } from "framer-motion";
 import { formatMinutes } from "@/lib/billing";
 
 type Props = { used: number; available: number | null };
 
 export default function HoursRing({ used, available }: Props) {
-  const reduce = useReducedMotion();
   const size = 200;
   const stroke = 14;
   const r = (size - stroke) / 2;
@@ -32,7 +30,7 @@ export default function HoursRing({ used, available }: Props) {
             fill="none"
             strokeDasharray={c}
             strokeDashoffset={c * (1 - pct)}
-            style={{ transition: reduce ? undefined : "stroke-dashoffset 1s ease-out" }}
+            className="transition-[stroke-dashoffset] duration-1000 ease-out motion-reduce:transition-none"
           />
         )}
       </svg>

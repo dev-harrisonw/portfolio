@@ -10,10 +10,13 @@ function Designs() {
             className="w-full"
             key={index}
           >
-            <a href={item.link} target="_blank" className="w-full">
+            <a href={item.link} target="_blank" rel="noreferrer" className="w-full" title={`${item.label} on Dribbble`}>
               <img
                 className="w-full h-96 hover:opacity-75 transition-opacity object-cover"
                 src={item.img}
+                alt={`${item.label} design`}
+                loading="lazy"
+                decoding="async"
               />
             </a>
           </div>
