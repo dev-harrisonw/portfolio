@@ -152,3 +152,75 @@ export function emailPortalReady(opts: { to: string; clientName: string; signInU
     }),
   });
 }
+
+type LeadEmail = {
+  id: string;
+  email: string;
+  name?: string | null;
+  service?: string | null;
+  timeline?: string | null;
+  budget?: string | null;
+  details?: string | null;
+};
+
+function leadRows(lead: LeadEmail) {
+  return [
+    ["Name", lead.name],
+    ["Email", lead.email],
+    ["Project", lead.service],
+    ["Timeline", lead.timeline],
+    ["Budget", lead.budget],
+    ["Notes", lead.details],
+  ].filter((row): row is [string, string] => Boolean(row[1]));
+}
+
+/** Tells Harrison a new enquiry has arrived. Reply-to is the visitor, so hitting reply answers them. */
+export async function emailLeadAlert(lead: LeadEmail) {
+  const resend = resendClient();
+  const to = (process.env.ADMIN_EMAILS || "").split(",").map((e) => e.trim()).filter(Boolean)[0];
+  if (!resend || !to) return { skipped: true as const };
+
+  const rows = leadRows(lead);
+  const origin = siteUrl();
+  const { error } = await resend.emails.send(
+    {
+      from: fromAddress(),
+      to: [to],
+      replyTo: lead.email,
+      subject: `New enquiry: ${lead.service || "project"}${lead.budget ? ` · ${lead.budget}` : ""}`,
+      text: `${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nOpen in admin: ${origin}/admin/leads`,
+      html: `<p>New enquiry from the hire page.</p><table cellpadding="4">${rows
+        .map(([k, v]) => `<tr><td style="color:#767c85;vertical-align:top;">${esc(k)}</td><td style="white-space:pre-wrap;">${esc(v)}</td></tr>`)
+        .join("")}</table><p><a href="${origin}/admin/leads">Open in admin</a> · reply to this email to answer them.</p>`,
+    },
+    { idempotencyKey: `lead-alert/${lead.id}` }
+  );
+  if (error) {
+    console.error("Lead alert failed", error.message);
+    return { skipped: false as const, error: error.message };
+  }
+  return { skipped: false as const };
+}
+
+/** Confirms to the visitor that the enquiry arrived, with a copy of what they sent. */
+export function emailLeadConfirmation(lead: LeadEmail) {
+  const rows = leadRows(lead).filter(([k]) => k !== "Email");
+  const first = lead.name?.trim().split(/\s+/)[0];
+  const list = rows.map(([k, v]) => `<strong>${esc(k)}:</strong> ${esc(v)}`).join("<br>");
+  return sendBranded({
+    to: lead.email,
+    subject: "Thanks for your enquiry",
+    key: `lead-confirmation/${lead.id}`,
+    text: `Hi${first ? ` ${first}` : ""},\n\nThanks for getting in touch. I've got your enquiry and I'll reply to this address soon.\n\n${rows
+      .map(([k, v]) => `${k}: ${v}`)
+      .join("\n")}\n\n— Harrison`,
+    html: brandedEmail({
+      lead: "Thanks for",
+      highlight: "getting in touch",
+      body: `I've got your enquiry and I'll reply to this address soon.${list ? `<br><br>${list}` : ""}`,
+      action: "See recent projects",
+      href: `${siteUrl()}/projects`,
+      note: "You're getting this because you sent an enquiry on harrisonwarburton.com.",
+    }),
+  });
+}
