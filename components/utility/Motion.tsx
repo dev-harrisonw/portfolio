@@ -1,5 +1,5 @@
 import React from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { fadeUp, staggerChildren } from "@/utils/motion";
 
 type MotionSectionProps = {
@@ -8,24 +8,19 @@ type MotionSectionProps = {
   id?: string;
 };
 
+/**
+ * Reveals its MotionItem children in sequence. Always renders the same element: reduced motion is handled
+ * by the MotionConfig in _app, so server and client markup match.
+ */
 export function MotionSection({ children, className, id }: MotionSectionProps) {
-  const reduce = useReducedMotion();
-
-  if (reduce) {
-    return (
-      <div id={id} className={className}>
-        {children}
-      </div>
-    );
-  }
-
   return (
     <motion.div
       id={id}
       className={className}
       initial="hidden"
       whileInView="show"
-      viewport={{ once: true, amount: 0.15 }}
+      // Reveal as soon as any of it is on screen, so tall sections never sit blank mid-scroll.
+      viewport={{ once: true, amount: 0 }}
       variants={staggerChildren}
     >
       {children}
@@ -33,19 +28,7 @@ export function MotionSection({ children, className, id }: MotionSectionProps) {
   );
 }
 
-export function MotionItem({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  const reduce = useReducedMotion();
-
-  if (reduce) {
-    return <div className={className}>{children}</div>;
-  }
-
+export function MotionItem({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <motion.div className={className} variants={fadeUp}>
       {children}
