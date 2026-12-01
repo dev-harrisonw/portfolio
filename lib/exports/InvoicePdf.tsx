@@ -3,6 +3,7 @@ import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-p
 import "@/lib/exports/pdfkitFonts";
 import prisma from "@/lib/prisma";
 import { formatMinutes, formatMoney } from "@/lib/billing";
+import { paymentsConfigured } from "@/lib/stripe";
 
 const green = "#3BB143";
 const pale = "#E7F6EA";
@@ -248,7 +249,7 @@ function Cover({ invoice }: { invoice: InvoicePdfData }) {
         </View>
       ))}
       {invoice.vat === 0 && <Text style={[s.muted, { marginTop: 6 }]}>Not VAT registered</Text>}
-      <Text style={[s.muted, { marginTop: 8 }]}>Or pay by card at harrisonwarburton.com/portal.</Text>
+      {paymentsConfigured() && <Text style={[s.muted, { marginTop: 8 }]}>Or pay by card at harrisonwarburton.com/portal.</Text>}
       <Footer />
     </Page>
   );

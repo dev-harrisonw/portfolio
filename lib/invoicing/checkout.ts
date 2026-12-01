@@ -1,6 +1,6 @@
 import prisma from "@/lib/prisma";
 import { HttpError } from "@/lib/api";
-import { getStripe } from "@/lib/stripe";
+import { getStripe, paymentsConfigured } from "@/lib/stripe";
 import { siteUrl } from "@/lib/site";
 import { voidInvoice } from "@/lib/invoicing/generate";
 import { emailInvoice } from "@/lib/email";
@@ -27,7 +27,7 @@ async function ensureCustomer(client: { id: string; name: string; billingEmail: 
 }
 
 async function liveCheckoutUrl(sessionId: string | null) {
-  if (!sessionId) return null;
+  if (!sessionId || !paymentsConfigured()) return null;
   try {
     const session = await getStripe().checkout.sessions.retrieve(sessionId);
     if (session.status === "open" && session.url) return { session, url: session.url };
@@ -37,8 +37,12 @@ async function liveCheckoutUrl(sessionId: string | null) {
   return null;
 }
 
-/** Create or reuse a Stripe Checkout session for an invoice. Marks it SENT. */
-export async function sendInvoice(invoiceId: string, opts: { email?: boolean } = {}): Promise<{ invoice: Invoice; url: string }> {
+/**
+ * Marks an invoice SENT, and emails it when asked. With Stripe set up it creates or reuses a
+ * Checkout session for a card payment link; without it the invoice goes out for bank transfer
+ * (the PDF carries the payment details) and `url` is null.
+ */
+export async function sendInvoice(invoiceId: string, opts: { email?: boolean } = {}): Promise<{ invoice: Invoice; url: string | null }> {
   const invoice = await prisma.invoice.findUnique({
     where: { id: invoiceId },
     include: {
@@ -62,7 +66,7 @@ export async function sendInvoice(invoiceId: string, opts: { email?: boolean } =
   if (invoice.status === "PAID") throw new HttpError(409, "This invoice is already paid");
   if (!OPEN.includes(invoice.status)) throw new HttpError(409, "This invoice can't be sent");
 
-  const notify = async (url: string, record: Invoice) => {
+  const notify = async (url: string | null, record: Invoice) => {
     if (!opts.email) return;
     try {
       await emailInvoice({
@@ -75,25 +79,25 @@ export async function sendInvoice(invoiceId: string, opts: { email?: boolean } =
     }
   };
 
-  const existing = await liveCheckoutUrl(invoice.stripeCheckoutSessionId);
-  if (existing) {
+  const markSent = async (url: string | null) => {
     const updated = await prisma.invoice.update({
       where: { id: invoice.id },
-      data: {
-        status: "SENT",
-        sentAt: invoice.sentAt ?? new Date(),
-        checkoutUrl: existing.url,
-      },
+      data: { status: "SENT", sentAt: invoice.sentAt ?? new Date(), checkoutUrl: url },
     });
-    await notify(existing.url, updated);
+    await notify(url, updated);
     await logActivity({
       type: "invoice.sent",
       message: `Sent ${updated.number} to ${invoice.client.name}`,
       href: `/admin/invoices/${updated.id}`,
       clientId: invoice.client.id,
     });
-    return { invoice: updated, url: existing.url };
-  }
+    return { invoice: updated, url };
+  };
+
+  if (!paymentsConfigured()) return markSent(null);
+
+  const existing = await liveCheckoutUrl(invoice.stripeCheckoutSessionId);
+  if (existing) return markSent(existing.url);
 
   const customer = await ensureCustomer(invoice.client);
   const origin = siteUrl();
@@ -140,7 +144,7 @@ export async function sendInvoice(invoiceId: string, opts: { email?: boolean } =
   return { invoice: updated, url: session.url };
 }
 
-/** Email a payment reminder for a sent invoice. Reuses (or opens) Checkout. */
+/** Email a payment reminder for a sent invoice. Reuses (or opens) Checkout when Stripe is set up. */
 export async function remindInvoice(invoiceId: string) {
   const invoice = await prisma.invoice.findUnique({
     where: { id: invoiceId },
@@ -166,7 +170,8 @@ export async function remindInvoice(invoiceId: string) {
   let url = invoice.checkoutUrl;
   const live = await liveCheckoutUrl(invoice.stripeCheckoutSessionId);
   if (live?.url) url = live.url;
-  if (!url) {
+  if (!paymentsConfigured()) url = null;
+  else if (!url) {
     const sent = await sendInvoice(invoiceId, { email: false });
     url = sent.url;
   }

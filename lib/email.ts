@@ -16,7 +16,8 @@ function resendClient() {
 export async function emailInvoice(opts: {
   invoice: InvoicePdfData;
   to: string;
-  checkoutUrl: string;
+  /** Card payment link. Null when Stripe isn't set up: the client pays by bank transfer. */
+  checkoutUrl: string | null;
   reminder?: boolean;
 }) {
   const resend = resendClient();
@@ -24,6 +25,9 @@ export async function emailInvoice(opts: {
 
   const { invoice, to, checkoutUrl, reminder } = opts;
   const origin = siteUrl();
+  const howToPay = checkoutUrl
+    ? `<p><a href="${checkoutUrl}">Pay this invoice</a> or <a href="${origin}/portal">open the client portal</a>.</p>`
+    : `<p>Please pay by bank transfer using the details on the attached PDF, with <strong>${invoice.number}</strong> as the reference. You can also <a href="${origin}/portal">open the client portal</a>.</p>`;
   const pdf = await renderInvoicePdf(invoice);
   const bytes = Buffer.from(Uint8Array.from(pdf));
   const amount = formatMoney(invoice.total, invoice.currency);
@@ -42,14 +46,14 @@ export async function emailInvoice(opts: {
         ? `
         <p>Hi ${invoice.client.name},</p>
         <p>Just a nudge — invoice <strong>${invoice.number}</strong> (${amount})${due ? ` was due ${due}` : " is still unpaid"}.</p>
-        <p><a href="${checkoutUrl}">Pay this invoice</a> or <a href="${origin}/portal">open the client portal</a>.</p>
+        ${howToPay}
         <p>A PDF copy is attached.</p>
         <p>— Harrison</p>
       `
         : `
         <p>Hi ${invoice.client.name},</p>
         <p>Invoice <strong>${invoice.number}</strong> is ready (${amount}).</p>
-        <p><a href="${checkoutUrl}">Pay this invoice</a> or <a href="${origin}/portal">open the client portal</a>.</p>
+        ${howToPay}
         <p>A PDF copy is attached.</p>
         <p>— Harrison</p>
       `,

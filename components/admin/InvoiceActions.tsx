@@ -47,7 +47,7 @@ export default function InvoiceActions({ invoice, onDone, onDeleted, onError }: 
           variant={invoice.status === "SENT" ? "ghost" : "primary"}
           onClick={() => run(() => api(`/api/admin/invoices/${invoice.id}`, { body: { action: "send" } }))}
         >
-          {invoice.status === "DRAFT" ? "Send payment link" : "Resend email"}
+          {invoice.status === "DRAFT" ? "Send invoice" : "Resend email"}
         </Button>
       )}
       {invoice.status === "SENT" && (
